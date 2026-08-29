@@ -1,0 +1,5 @@
+## Append samples of your project ##
+resources:
+- smtp_v1alpha1_smtpgateway.yaml
+- smtp_v1alpha1_smtpaccount.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

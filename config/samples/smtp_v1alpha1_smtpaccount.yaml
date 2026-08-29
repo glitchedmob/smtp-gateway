@@ -1,0 +1,9 @@
+apiVersion: smtp.glitchedmob.com/v1alpha1
+kind: SMTPAccount
+metadata:
+  labels:
+    app.kubernetes.io/name: smtp-gateway
+    app.kubernetes.io/managed-by: kustomize
+  name: smtpaccount-sample
+spec:
+  # TODO(user): Add fields here
