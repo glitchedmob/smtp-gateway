@@ -1,0 +1,38 @@
+name: Images
+
+on:
+  push:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: provider adapter
+            target: docker-build-provider-adapter
+          - name: Postfix
+            target: docker-build-postfix
+    steps:
+      - name: Clone the code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: make ${{ matrix.target }}
+
+      - name: Test provider adapter image
+        if: matrix.target == 'docker-build-provider-adapter'
+        run: bash hack/test-provider-adapter-image.sh smtp-gateway-provider-adapter:latest
+
+      - name: Test Postfix image
+        if: matrix.target == 'docker-build-postfix'
+        run: bash hack/test-postfix-image.sh smtp-gateway-postfix:latest
