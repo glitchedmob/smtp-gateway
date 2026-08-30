@@ -25,8 +25,6 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
 	smtpv1alpha1 "github.com/glitchedmob/smtp-gateway/api/v1alpha1"
 )
 
@@ -50,10 +48,8 @@ var _ = Describe("SMTPAccount Controller", func() {
 			err := k8sClient.Get(ctx, typeNamespacedName, smtpaccount)
 			if err != nil && errors.IsNotFound(err) {
 				resource := &smtpv1alpha1.SMTPAccount{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      resourceName,
-						Namespace: resourceNamespace,
-					},
+					Name:      resourceName,
+					Namespace: resourceNamespace,
 					// TODO(user): Specify other spec details if needed.
 				}
 				Expect(k8sClient.Create(ctx, resource)).To(Succeed())
