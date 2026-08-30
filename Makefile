@@ -1,5 +1,7 @@
-# Image URL to use all building/pushing image targets
+# Image URLs used by the component image targets.
 IMG ?= controller:latest
+PROVIDER_ADAPTER_IMG ?= smtp-gateway-provider-adapter:latest
+POSTFIX_IMG ?= smtp-gateway-postfix:latest
 # YEAR defines the year value used for substituting the YEAR placeholder in the boilerplate header.
 YEAR ?= $(shell date +%Y)
 
@@ -112,6 +114,10 @@ lint-config: golangci-lint ## Verify golangci-lint linter configuration
 build: manifests generate fmt vet ## Build manager binary.
 	go build -o bin/manager cmd/main.go
 
+.PHONY: build-provider-adapter
+build-provider-adapter: fmt vet ## Build the provider adapter binary.
+	go build -o bin/provider-adapter ./cmd/provider-adapter
+
 .PHONY: run
 run: manifests generate fmt vet ## Run a controller from your host.
 	go run ./cmd/main.go
@@ -126,6 +132,22 @@ docker-build: ## Build docker image with the manager.
 .PHONY: docker-push
 docker-push: ## Push docker image with the manager.
 	$(CONTAINER_TOOL) push ${IMG}
+
+.PHONY: docker-build-provider-adapter
+docker-build-provider-adapter: ## Build the provider adapter image.
+	$(CONTAINER_TOOL) build -f build/provider-adapter/Dockerfile -t ${PROVIDER_ADAPTER_IMG} .
+
+.PHONY: docker-push-provider-adapter
+docker-push-provider-adapter: ## Push the provider adapter image.
+	$(CONTAINER_TOOL) push ${PROVIDER_ADAPTER_IMG}
+
+.PHONY: docker-build-postfix
+docker-build-postfix: ## Build the Postfix image.
+	$(CONTAINER_TOOL) build -f build/postfix/Dockerfile -t ${POSTFIX_IMG} .
+
+.PHONY: docker-push-postfix
+docker-push-postfix: ## Push the Postfix image.
+	$(CONTAINER_TOOL) push ${POSTFIX_IMG}
 
 # PLATFORMS defines the target platforms for the manager image be built to provide support to multiple
 # architectures. (i.e. make docker-buildx IMG=myregistry/mypoperator:0.0.1). To use this option you need to:
